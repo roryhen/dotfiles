@@ -1,0 +1,18 @@
+ARG BASE=ghcr.io/raine/workmux-sandbox:base
+FROM ${BASE}
+
+ARG CACHE_BUST=1
+
+# Install OpenCode v2, then move to a globally accessible path so the binary
+# is reachable when running as an arbitrary non-root UID (--user uid:gid).
+# The v2 installer writes to $HOME/.opencode/bin (HOME=/root during build).
+RUN curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path && \
+    mv /root/.opencode /opt/opencode && \
+    ln -s /opt/opencode/bin/opencode /usr/local/bin/opencode
+
+# Install Claude Code, then copy the real binary to a global path so it works
+# when the sandbox runs as an arbitrary UID. `cp -L` follows the symlink.
+RUN curl -fsSL https://claude.ai/install.sh | bash && \
+    cp -L /root/.local/bin/claude /usr/local/bin/claude && \
+    chmod 0755 /usr/local/bin/claude && \
+    claude --version

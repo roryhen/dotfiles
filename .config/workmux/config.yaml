@@ -1,6 +1,6 @@
 nerdfont: true
 status_format: false
-agent: pi
+agent: opencode
 mode: window
 window_placement: rightmost
 status_icons:
@@ -15,9 +15,16 @@ sandbox:
     runtime: apple-container
     memory: 8G
   host_commands: ["pnpm", "node", "bun"]
+  # Dedicated, writable Claude Code login dir so `claude auth login` persists
+  # across sandbox recreations. Keychain auth isn't reachable from the container.
+  extra_mounts:
+    - host_path: ~/.sandbox/claude
+      guest_path: /tmp/.claude
+      writable: true
   # The container uses HOME=/tmp and bind-mounts opencode's data dir under
   # /tmp/.local, which makes /tmp/.local root-owned. Point state/cache at
   # writable paths so opencode can mkdir them.
   env:
     XDG_STATE_HOME: /tmp/.state
     XDG_CACHE_HOME: /tmp/.cache
+    CLAUDE_CONFIG_DIR: /tmp/.claude

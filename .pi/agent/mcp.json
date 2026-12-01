@@ -49,7 +49,7 @@
     "newrelic": {
       "url": "https://ai-gateway.engforbestech.com/newrelic/mcp",
       "headers": {
-        "x-litellm-api-key": "Bearer ${AI_GATEWAY_TOKEN}"
+        "x-litellm-api-key": "Bearer ${FORBES_AI_GATEWAY_TOKEN}"
       }
     },
     "playwright": {

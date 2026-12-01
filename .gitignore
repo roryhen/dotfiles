@@ -61,6 +61,7 @@
 !.config/wezterm/wezterm.lua
 !.config/workmux/
 !.config/workmux/config.yaml
+!.config/workmux/Dockerfile.opencode
 !.config/zed/
 !.config/zed/keymap.json
 !.config/zed/settings.json
