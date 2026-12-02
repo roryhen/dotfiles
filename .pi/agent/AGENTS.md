@@ -1,6 +1,6 @@
 ## Attribution
 
-When you post on my behalf to GitHub, Jira, or Slack, end the message with this line on its own:
+When you post on my behalf to GitHub, end the message with this line on its own:
 
     _*generated with <model>_
 
