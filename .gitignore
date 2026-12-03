@@ -52,6 +52,8 @@
 !.config/{vim,nvim}/lua/*
 !.config/{vim,nvim}/lua/config/*
 !.config/{vim,nvim}/lua/plugins/*
+!.config/rex/
+!.config/rex/init.lua
 !.config/tmux/
 !.config/tmux/segments.sh
 !.config/tmux/tmux.conf

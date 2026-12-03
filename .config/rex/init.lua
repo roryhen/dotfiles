@@ -1,0 +1,17 @@
+-- Rex config. Reload with: rex config reload
+--
+-- Terminal/appearance settings are not yet supported by rex.set in this
+-- version of Rex (it only accepts resume.* settings), so they live in
+-- Rex > Settings. Current values, for reference / future rex.set support:
+--
+--   terminal.typography.font        = "CommitMono Nerd Font Mono"
+--   terminal.typography.size        = 14
+--   terminal.typography.line-height = 20   (percent)
+--   terminal.colors.contrast        = true
+--   terminal.colors.palette         = true
+--   terminal.colors.display-p3      = true
+--   terminal.cursor.shaders         = true
+--   themes.light.palette            = "merino-light"
+--   themes.dark.palette             = custom theme (set in the app)
+--
+-- Key bindings, actions, modes and resume rules go below.
