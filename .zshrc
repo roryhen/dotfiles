@@ -52,6 +52,24 @@ alias vim='NVIM_APPNAME="vim" nvim'
 alias rvim='NVIM_APPNAME="rvim" nvim'
 alias wm='workmux'
 alias oc='opencode'
+function masonupdate() {
+  nvim --headless -c 'lua local r=require("mason-registry");local d,ok=false;r.update(function(s) ok=s;d=true end);vim.wait(120000,function() return d end,200);if not ok then print("registry update failed") end;for _,p in ipairs(r.get_installed_packages()) do if p:get_installed_version()~=p:get_latest_version() then print("upgrading "..p.name);local f=false;p:install({},function() f=true end);vim.wait(600000,function() return f end,500) end end' -c 'qa!';
+}
+function updateall() {
+  echo "[updateall] software..."
+  brew update && brew upgrade --yes;
+  echo "[updateall] oh-my-zsh..."
+  omz update;
+  echo "[updateall] nvim plugins..."
+  nvim --headless "+Lazy! sync" +qa;
+  echo "[updateall] mason packages..."
+  masonupdate;
+  nvim --headless "+Lazy! sync" +qa;
+  echo "[updateall] pi extensions..."
+  pi update --extensions;
+  echo "[updateall] opencode plugins..."
+  opencode plugin update;
+}
 
 # passwords
 function setpass() {
