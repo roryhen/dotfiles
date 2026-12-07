@@ -4,7 +4,7 @@ claude = "latest"
 gh = "latest"
 go = "latest"
 node = "latest"
-opencode = { version = "latest", allow_builds = ["@opencode/cli"] }
+opencode = "latest"
 opentofu = "latest"
 pi = "latest"
 pnpm = "latest"
