@@ -64,6 +64,7 @@ brew "zsh"
 brew "zsh-vi-mode"
 # Web browser focusing on privacy
 cask "brave-browser"
+# Commit Mono patched with Nerd Fonts developer icons
 cask "font-commit-mono-nerd-font"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
@@ -71,6 +72,8 @@ cask "ghostty"
 cask "maccy"
 # Move and resize windows using keyboard shortcuts or snap areas
 cask "rectangle"
+# Terminal multiplexer with persistent sessions
+cask "rex-app"
 # Build, run, and govern agents across the software development lifecycle
 cask "docker/tap/sbx", trusted: true
 # Multiplayer code editor
@@ -81,3 +84,6 @@ mas "Keynote", id: 409183694
 mas "Numbers", id: 409203825
 mas "Pages", id: 409201541
 mas "Slack", id: 803453959
+go "cmd/go"
+go "cmd/gofmt"
+go "golang.org/x/tools/gopls"
