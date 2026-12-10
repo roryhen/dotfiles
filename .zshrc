@@ -55,20 +55,28 @@ alias oc='opencode'
 function masonupdate() {
   nvim --headless -c 'lua local r=require("mason-registry");local d,ok=false;r.update(function(s) ok=s;d=true end);vim.wait(120000,function() return d end,200);if not ok then print("registry update failed") end;for _,p in ipairs(r.get_installed_packages()) do if p:get_installed_version()~=p:get_latest_version() then print("upgrading "..p.name);local f=false;p:install({},function() f=true end);vim.wait(600000,function() return f end,500) end end' -c 'qa!';
 }
-function updateall() {
-  echo "[updateall] software..."
+function _upall_step() {
+  print -P "%F{244}────────────────────────────────────────%f"
+  print -P "%F{green}[upall]%f %B$1%b..."
+}
+function upall() {
+  local start=$SECONDS
+  _upall_step "homebrew apps"
   brew update && brew upgrade --yes;
-  echo "[updateall] oh-my-zsh..."
-  omz update;
-  echo "[updateall] nvim plugins..."
+  _upall_step "mise tools"
+  mise upgrade;
+  _upall_step "oh-my-zsh"
+  ( omz update );
+  _upall_step "nvim plugins"
   nvim --headless "+Lazy! sync" +qa;
-  echo "[updateall] mason packages..."
+  _upall_step "mason packages"
   masonupdate;
-  nvim --headless "+Lazy! sync" +qa;
-  echo "[updateall] pi extensions..."
+  _upall_step "pi extensions"
   pi update --extensions;
-  echo "[updateall] opencode plugins..."
+  _upall_step "opencode plugins"
   opencode plugin update;
+  print -P "%F{244}────────────────────────────────────────%f"
+  print -P "%F{green}[upall]%f %Bdone%b in $((SECONDS - start))s"
 }
 
 # passwords

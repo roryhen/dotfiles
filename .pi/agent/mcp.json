@@ -29,7 +29,7 @@
     },
     "chrome-devtools": {
       "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@latest"]
+      "args": ["-y", "chrome-devtools-mcp@latest", "--executablePath", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
     },
     "github": {
       "url": "https://api.githubcopilot.com/mcp/",
@@ -54,7 +54,7 @@
     },
     "playwright": {
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest"]
+      "args": ["-y", "@playwright/mcp@latest", "--browser", "msedge"]
     },
     "slack": {
       "url": "https://mcp.slack.com/mcp",

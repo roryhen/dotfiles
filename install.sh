@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 
-echo "Setting up Finder..."
+start=$SECONDS
+
+# same look as upall: grey divider, green tag, bold step name
+step() {
+  printf '\033[38;5;244m%s\033[0m\n' "────────────────────────────────────────"
+  printf '\033[32m[install]\033[0m \033[1m%s\033[0m...\n' "$1"
+}
+
+step "Finder settings"
 # show hidden files
 defaults write com.apple.finder AppleShowAllFiles -bool true
 # show path bar
@@ -56,10 +64,10 @@ defaults write com.apple.screensaver askForPasswordDelay -int 5
 killall Finder
 killall Dock
 
-echo "Installing Xcode..."
+step "Xcode"
 xcode-select --install
 
-echo "Looking for Homebrew..."
+step "Homebrew"
 if type brew &>/dev/null; then
   echo "Homebrew is already installed"
 else
@@ -71,7 +79,7 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 
 brew update
 
-echo "Looking for Oh My Zsh..."
+step "Oh My Zsh"
 if test -d "$HOME/.oh-my-zsh"; then
   echo "Oh My Zsh is already installed"
   omz update
@@ -80,25 +88,27 @@ else
   /bin/bash -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 fi
 
-echo "Installing powerlevel10k theme..."
+step "powerlevel10k theme"
 if [[ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k" ]]; then
   git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"
 fi
 
 if test -f ~/Brewfile; then
-  echo "Brewing apps..."
+  step "Brewfile apps"
   brew bundle --file ~/Brewfile
 else
   echo "WARNING: ~/Brewfile not found, skipping brew bundle" >&2
 fi
 
-echo "Installing mise tools..."
+step "mise tools"
 mise install --yes
 
-echo "Checking GitHub CLI auth..."
+step "GitHub CLI auth"
 if ! gh auth status &>/dev/null; then
   echo "Logging in to GitHub (required for the gh credential helper)..."
   gh auth login -h github.com -w
 else
   echo "GitHub CLI is already authenticated"
 fi
+
+printf '\033[32m[install]\033[0m \033[1mdone\033[0m in %ss\n' "$((SECONDS - start))"

@@ -5,11 +5,11 @@
     "servers": {
       "chrome-devtools": {
         "type": "local",
-        "command": ["npx", "-y", "chrome-devtools-mcp@latest"]
+        "command": ["npx", "-y", "chrome-devtools-mcp@latest", "--executablePath", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
       },
       "playwright": {
         "type": "local",
-        "command": ["npx", "-y", "@playwright/mcp@latest"]
+        "command": ["npx", "-y", "@playwright/mcp@latest", "--browser", "msedge"]
       }
     }
   },
