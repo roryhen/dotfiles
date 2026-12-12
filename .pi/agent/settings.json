@@ -1,15 +1,9 @@
 {
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.9.1",
   "theme": "carbonfox",
   "tuiMode": "fullscreen",
   "shellCommandPrefix": "shopt -s expand_aliases\neval \"$(grep '^alias ' ~/.zshrc)\"",
-  "defaultTools": [
-    "+grep",
-    "+find",
-    "+ls",
-    "+codemode",
-    "+tool_search"
-  ],
+  "defaultTools": ["+grep", "+find", "+ls", "+codemode", "+tool_search"],
   "packages": [
     "npm:pi-lens",
     "npm:jev-use",
@@ -21,5 +15,7 @@
   "showHardwareCursor": true,
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-lens\",\"scope\":\"user\"}": "4.6.0"
-  }
+  },
+  "radiusIntroShown": true
 }
+

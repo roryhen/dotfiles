@@ -4,6 +4,8 @@ tap "tmuxpack/tpack", trusted: { casks: ["tpack"] }
 brew "awscli"
 # Bourne-Again SHell, a UNIX command interpreter
 brew "bash"
+# Resource monitor. C++ version and continuation of bashtop and bpytop
+brew "btop"
 # Incremental parsing library
 brew "tree-sitter"
 # Emacs dependency management
@@ -86,4 +88,3 @@ mas "Pages", id: 409201541
 mas "Slack", id: 803453959
 go "cmd/go"
 go "cmd/gofmt"
-go "golang.org/x/tools/gopls"
