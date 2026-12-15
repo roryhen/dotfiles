@@ -58,10 +58,6 @@
 !.config/tmux/
 !.config/tmux/segments.sh
 !.config/tmux/tmux.conf
-!.config/tuios/
-!.config/tuios/config.toml
-!.config/wezterm/
-!.config/wezterm/wezterm.lua
 !.config/workmux/
 !.config/workmux/config.yaml
 !.config/workmux/Dockerfile.opencode
