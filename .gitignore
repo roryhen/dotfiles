@@ -14,6 +14,7 @@
 
 # Coding agents
 !.agents/
+!.agents/.skill-lock.json
 !.agents/skills/
 !.agents/skills/**
 !.config/opencode/
