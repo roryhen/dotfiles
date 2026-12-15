@@ -65,8 +65,6 @@ function upall() {
   brew update && brew upgrade --yes;
   _upall_step "mise tools"
   mise upgrade;
-  _upall_step "oh-my-zsh"
-  ( omz update );
   _upall_step "nvim plugins"
   nvim --headless "+Lazy! sync" +qa;
   _upall_step "mason packages"
@@ -75,6 +73,8 @@ function upall() {
   pi update --extensions;
   _upall_step "opencode plugins"
   opencode plugin update;
+  _upall_step "oh-my-zsh"
+  ( command zsh -f "$ZSH/tools/upgrade.sh" -i -v default -c 0 );
   print -P "%F{244}────────────────────────────────────────%f"
   print -P "%F{green}[upall]%f %Bdone%b in $((SECONDS - start))s"
 }
