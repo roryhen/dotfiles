@@ -1,7 +1,5 @@
 [init]
 	defaultBranch = main
-[user]
-	name = Rory Hendrickson
 [core]
 	editor = nvim
 	fsmonitor = true
@@ -31,3 +29,7 @@
 	manyFiles = true
 [index]
 	skipHash = false
+[user]
+	name = Rory Hendrickson
+[include]
+	path = /Users/rory/.gitconfig.local
