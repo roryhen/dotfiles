@@ -50,14 +50,8 @@ brew "utf8proc"
 brew "neovim"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
-# Terminal multiplexer
-brew "tmux"
-# Drop-in replacement for tmux-plugin-manager (tpm) with a TUI
-brew "tpack"
 # CLI tool that moves files or folder to the trash
 brew "trash", link: true
-# Terminal UI OS (Terminal Multiplexer)
-brew "tuios"
 # Utilities to create and convert Web Open Font File (WOFF) files
 brew "woff2"
 # UNIX shell (command interpreter)
@@ -88,3 +82,4 @@ mas "Pages", id: 409201541
 mas "Slack", id: 803453959
 go "cmd/go"
 go "cmd/gofmt"
+go "golang.org/x/tools/gopls"

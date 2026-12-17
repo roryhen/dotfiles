@@ -4,3 +4,9 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.opt_local.spell = false
   end,
 })
+
+vim.filetype.add({
+  extension = {
+    ghostty = "conf",
+  },
+})
