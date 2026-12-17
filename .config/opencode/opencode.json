@@ -10,6 +10,14 @@
       "playwright": {
         "type": "local",
         "command": ["npx", "-y", "@playwright/mcp@latest", "--browser", "msedge"]
+      },
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {env:GITHUB_PAT}"
+        }
       }
     }
   },

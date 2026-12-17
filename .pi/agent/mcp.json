@@ -1,32 +1,5 @@
 {
   "mcpServers": {
-    "atlassian": {
-      "url": "https://mcp.atlassian.com/v2/mcp"
-    },
-    "builder-cms-forbes-dev": {
-      "url": "https://mcp.builder.io/mcp/publish"
-    },
-    "builder-cms-forbes-staging": {
-      "url": "https://mcp.builder.io/mcp/publish"
-    },
-    "builder-cms-microsites-dev": {
-      "url": "https://mcp.builder.io/mcp/publish"
-    },
-    "builder-cms-microsites-staging": {
-      "url": "https://mcp.builder.io/mcp/publish"
-    },
-    "builder-cms-mnet-dev": {
-      "url": "https://mcp.builder.io/mcp/publish"
-    },
-    "builder-cms-mnet-staging": {
-      "url": "https://mcp.builder.io/mcp/publish"
-    },
-    "builder-cms-expertise-dev": {
-      "url": "https://mcp.builder.io/mcp/publish"
-    },
-    "builder-cms-expertise-staging": {
-      "url": "https://mcp.builder.io/mcp/publish"
-    },
     "chrome-devtools": {
       "command": "npx",
       "args": [
@@ -42,37 +15,9 @@
         "Authorization": "!echo Bearer $(gh auth token)"
       }
     },
-    "figma": {
-      "url": "https://mcp.figma.com/mcp",
-      "oauth": {
-        "clientName": "Claude Code"
-      }
-    },
-    "miro-mcp": {
-      "url": "https://mcp.miro.com/"
-    },
-    "newrelic": {
-      "url": "https://ai-gateway.engforbestech.com/newrelic/mcp",
-      "headers": {
-        "x-litellm-api-key": "Bearer ${FORBES_AI_GATEWAY_TOKEN}"
-      }
-    },
     "playwright": {
       "command": "npx",
       "args": ["-y", "@playwright/mcp@latest", "--browser", "msedge"]
-    },
-    "slack": {
-      "url": "https://mcp.slack.com/mcp",
-      "oauth": {
-        "clientId": "1601185624273.8899143856786",
-        "callbackUrl": "http://localhost:3118/callback"
-      }
-    },
-    "vercel": {
-      "url": "https://mcp.vercel.com/",
-      "oauth": {
-        "scope": "openid offline_access"
-      }
     }
   }
 }
