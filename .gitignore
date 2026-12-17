@@ -28,6 +28,7 @@
 !.pi/agent/AGENTS.md
 !.pi/agent/extensions/
 !.pi/agent/extensions/claude-usage.ts
+!.pi/agent/extensions/copilot-usage.ts
 !.pi/agent/extensions/pi-tool-display/
 !.pi/agent/extensions/pi-tool-display/config.json
 !.pi/agent/keybindings.json

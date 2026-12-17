@@ -11,6 +11,7 @@
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 
 const WIDGET_KEY = "claude-usage";
+const PROVIDERS = new Set(["anthropic", "claude-bridge"]);
 const ENDPOINT = "https://api.anthropic.com/api/oauth/usage";
 const KEYCHAIN_SERVICE = "Claude Code-credentials";
 
@@ -27,6 +28,23 @@ function colorFor(percent: number): string {
   if (percent >= 90) return "\x1b[31m";
   if (percent >= 70) return "\x1b[33m";
   return "\x1b[32m";
+}
+
+// "2h14m" / "3d4h" / "<1m" until a reset time (ISO string or epoch seconds/ms); undefined if unparseable.
+function untilReset(value: unknown, now = Date.now()): string | undefined {
+  const t = typeof value === "number" ? (value < 1e12 ? value * 1000 : value) : typeof value === "string" ? Date.parse(value) : NaN;
+  if (!Number.isFinite(t)) return undefined;
+  const mins = Math.max(0, Math.round((t - now) / 60_000));
+  if (mins < 1) return "<1m";
+  if (mins < 60) return `${mins}m`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h${String(mins % 60).padStart(2, "0")}m`;
+  return `${Math.floor(hours / 24)}d${hours % 24}h`;
+}
+
+function age(ms: number): string {
+  const mins = Math.round(ms / 60_000);
+  return mins < 1 ? "<1m" : mins < 60 ? `${mins}m` : `${Math.round(mins / 60)}h`;
 }
 
 function segment(label: string, rawPercent: number, suffix = ""): string {
@@ -82,62 +100,130 @@ function spendSegment(spend: Spend | null | undefined): string | undefined {
   return segment("spend", (used / limit) * 100, ` ${DIM}${money(used, spend.used)} / ${money(limit, spend.limit)}${RESET}`);
 }
 
+const MIN_INTERVAL_MS = 60_000;
+const DEFAULT_BACKOFF_MS = 5 * 60_000;
+const EXPIRED_MESSAGE = "token expired, run `claude` to re-auth";
+
+class UsageError extends Error {
+  constructor(message: string, readonly retryAfterMs?: number) {
+    super(message);
+  }
+}
+
+// Renders lazily so reset countdowns stay current on every redraw.
+type Renderer = (now: number) => string;
+
+let cachedToken: { token: string; expiresAt?: number } | undefined;
+
 // The OAuth token is only read, never refreshed: refreshing rotates the refresh token and
-// would invalidate the copy Claude Code holds.
-async function fetchLine(pi: ExtensionAPI): Promise<string> {
+// would invalidate the copy Claude Code holds. It is cached in memory until it expires or
+// the API rejects it, then re-read from the keychain (Claude Code may have refreshed it).
+async function getToken(pi: ExtensionAPI): Promise<string> {
+  if (cachedToken && (cachedToken.expiresAt === undefined || cachedToken.expiresAt > Date.now() + 30_000)) {
+    return cachedToken.token;
+  }
   const keychain = await pi.exec("security", ["find-generic-password", "-s", KEYCHAIN_SERVICE, "-w"], {
     timeout: 10_000,
   });
-  if (keychain.code !== 0) throw new Error("Claude Code login not found in keychain");
+  if (keychain.code !== 0) throw new UsageError("Claude Code login not found in keychain");
   const oauth = JSON.parse(keychain.stdout)?.claudeAiOauth;
-  if (typeof oauth?.accessToken !== "string") throw new Error("no Claude Code access token");
+  if (typeof oauth?.accessToken !== "string") throw new UsageError("no Claude Code access token");
+  const expiresAt = typeof oauth.expiresAt === "number" ? oauth.expiresAt : undefined;
+  if (expiresAt !== undefined && expiresAt <= Date.now()) {
+    cachedToken = undefined;
+    throw new UsageError(EXPIRED_MESSAGE);
+  }
+  cachedToken = { token: oauth.accessToken, expiresAt };
+  return oauth.accessToken;
+}
 
+async function fetchRenderer(pi: ExtensionAPI): Promise<Renderer> {
+  const token = await getToken(pi);
   const response = await fetch(ENDPOINT, {
-    headers: { Authorization: `Bearer ${oauth.accessToken}`, "anthropic-beta": "oauth-2025-04-20" },
+    headers: { Authorization: `Bearer ${token}`, "anthropic-beta": "oauth-2025-04-20" },
     signal: AbortSignal.timeout(15_000),
   });
-  if (!response.ok) throw new Error(`usage API returned ${response.status}`);
-  const data = (await response.json()) as Record<string, { utilization?: unknown } | null | undefined>;
+  if (response.status === 401) {
+    cachedToken = undefined;
+    throw new UsageError(EXPIRED_MESSAGE);
+  }
+  if (response.status === 429) {
+    const seconds = Number(response.headers.get("retry-after"));
+    throw new UsageError("rate limited", Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : DEFAULT_BACKOFF_MS);
+  }
+  if (!response.ok) throw new UsageError(`usage API returned ${response.status}`);
+  const data = (await response.json()) as Record<string, { utilization?: unknown; resets_at?: unknown } | null | undefined>;
 
-  const parts: string[] = [];
+  const windows: Array<{ label: string; used: number; resetsAt: unknown }> = [];
   for (const [label, key] of WINDOWS) {
     const used = data[key]?.utilization;
-    if (typeof used === "number") parts.push(segment(label, used));
+    if (typeof used === "number") windows.push({ label, used, resetsAt: data[key]?.resets_at });
   }
-  if (parts.length === 0) {
-    const spend = spendSegment(data.spend as Spend | null | undefined);
-    if (spend) parts.push(spend);
+  if (windows.length > 0) {
+    return (now) =>
+      windows
+        .map((w) => {
+          const reset = untilReset(w.resetsAt, now);
+          return segment(w.label, w.used, reset ? ` ${DIM}↻${reset}${RESET}` : "");
+        })
+        .join(` ${DIM}·${RESET} `);
   }
-  if (parts.length === 0) throw new Error("usage API returned no limits");
-  return parts.join(` ${DIM}·${RESET} `);
+  const spend = spendSegment(data.spend as Spend | null | undefined);
+  if (!spend) throw new UsageError("usage API returned no limits");
+  return () => spend;
 }
 
 export default function (pi: ExtensionAPI) {
   let refreshing = false;
-  let lastGood: string | undefined;
+  let last: { render: Renderer; at: number } | undefined;
+  let nextAllowedAt = 0;
+  let notice: string | undefined; // why the shown data may be stale
 
-  function show(ctx: ExtensionContext, text: string) {
+  function show(ctx: ExtensionContext) {
     ctx.ui.setWidget(
       WIDGET_KEY,
-      () => ({ render: () => [` ${text}`], invalidate() {} }),
+      () => ({
+        render: () => {
+          const now = Date.now();
+          if (!last) return [` ${DIM}Claude usage unavailable: ${notice ?? "no data"}${RESET}`];
+          const stale = notice ? ` ${DIM}(stale ${age(now - last.at)}: ${notice})${RESET}` : "";
+          return [` ${last.render(now)}${stale}`];
+        },
+        invalidate() {},
+      }),
       { placement: "belowEditor" },
     );
   }
 
-  async function refresh(ctx: ExtensionContext) {
-    if (!ctx.hasUI || refreshing) return;
+  async function refresh(ctx: ExtensionContext, model = ctx.model) {
+    if (!ctx.hasUI) return;
+    if (!model || !PROVIDERS.has(model.provider)) {
+      ctx.ui.setWidget(WIDGET_KEY, undefined);
+      return;
+    }
+    if (refreshing) return;
+    if (Date.now() < nextAllowedAt) {
+      show(ctx); // throttled: re-show cached data (e.g. after switching back from another provider)
+      return;
+    }
     refreshing = true;
     try {
-      lastGood = await fetchLine(pi);
-      show(ctx, lastGood);
+      last = { render: await fetchRenderer(pi), at: Date.now() };
+      notice = undefined;
+      nextAllowedAt = Date.now() + MIN_INTERVAL_MS;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      show(ctx, lastGood ? `${lastGood} ${DIM}(stale)${RESET}` : `${DIM}Claude usage unavailable: ${message.slice(0, 80)}${RESET}`);
+      notice = message.slice(0, 80);
+      const wait = error instanceof UsageError && error.retryAfterMs ? error.retryAfterMs : MIN_INTERVAL_MS;
+      nextAllowedAt = Date.now() + wait;
+      if (error instanceof UsageError && error.retryAfterMs) notice += ` ${age(wait)}`;
     } finally {
       refreshing = false;
     }
+    show(ctx);
   }
 
   pi.on("session_start", (_event, ctx) => refresh(ctx));
   pi.on("agent_settled", (_event, ctx) => refresh(ctx));
+  pi.on("model_select", (event, ctx) => refresh(ctx, event.model));
 }
